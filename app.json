@@ -2,7 +2,7 @@
   "expo": {
     "name": "iMesa",
     "slug": "imesa",
-    "version": "1.7.6",
+    "version": "1.7.7",
     "orientation": "landscape",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -24,7 +24,7 @@
       "predictiveBackGestureEnabled": false,
       "usesCleartextTraffic": true,
       "package": "com.itotem.imesa",
-      "versionCode": 4
+      "versionCode": 5
     },
     "web": {
       "favicon": "./assets/favicon.png"

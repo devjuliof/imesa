@@ -6,16 +6,21 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { useWaiterCall } from '../hooks/useWaiterCall'
 import { useCompanyStore } from '../stores/companyStore'
+import { useOrderStore } from '../stores/orderStore'
 import { ConfirmedIcon } from '../components/icons'
 import { colors, spacing, borderRadius } from '../theme'
 import type { RootStackParamList } from '../../App'
 
 type Props = NativeStackScreenProps<RootStackParamList, 'OrderConfirmation'>
 
-export const OrderConfirmationScreen: React.FC<Props> = ({ navigation }) => {
+export const OrderConfirmationScreen: React.FC<Props> = ({ navigation, route }) => {
+  const canceled = useOrderStore((state) => state.sentOrders.some(
+    (order) => order.id === route.params.orderId && order.status === 'canceled',
+  ))
   const company = useCompanyStore((state) => state.company)
   const primaryColor = company?.baseColor || colors.primary
 
@@ -38,17 +43,29 @@ export const OrderConfirmationScreen: React.FC<Props> = ({ navigation }) => {
         {/* Modal Card */}
         <View style={styles.card}>
           {/* Title */}
-          <Text style={styles.title}>Pedido enviado para</Text>
-          <Text style={styles.title}>a cozinha!</Text>
+          {canceled ? (
+            <Text style={styles.title}>Pedido cancelado</Text>
+          ) : (
+            <>
+              <Text style={styles.title}>Pedido enviado para</Text>
+              <Text style={styles.title}>a cozinha!</Text>
+            </>
+          )}
 
           {/* Success Icon */}
           <View style={styles.iconContainer}>
-            <ConfirmedIcon size={140} />
+            {canceled ? (
+              <Ionicons name="close-circle-outline" size={140} color={colors.error} />
+            ) : (
+              <ConfirmedIcon size={140} />
+            )}
           </View>
 
           {/* Subtitle */}
           <Text style={styles.subtitle}>
-            Seu pedido está sendo preparado...
+            {canceled
+              ? "Este pedido foi retirado do total da sua comanda."
+              : "Seu pedido está sendo preparado..."}
           </Text>
 
           {/* Buttons */}

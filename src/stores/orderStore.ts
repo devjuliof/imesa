@@ -8,7 +8,7 @@ export interface SentOrder {
   items: CartItem[]
   totalCents: number
   sentAt: string
-  status: 'pending' | 'preparing' | 'ready' | 'delivered'
+  status: 'pending' | 'preparing' | 'ready' | 'delivered' | 'canceled'
 }
 
 export interface AddSentOrderInput {
@@ -70,17 +70,20 @@ export const useOrderStore = create<OrderStore>()(
 
       getComandaTotal: () => {
         const { sentOrders } = get()
-        return sentOrders.reduce((total, order) => total + order.totalCents, 0)
+        return sentOrders.reduce(
+          (total, order) => total + (order.status === 'canceled' ? 0 : order.totalCents),
+          0
+        )
       },
 
       getAllItems: () => {
         const { sentOrders } = get()
-        return sentOrders.flatMap((order) => order.items)
+        return sentOrders.flatMap((order) => order.status === 'canceled' ? [] : order.items)
       },
 
       getOrderIds: () => {
         const { sentOrders } = get()
-        return sentOrders.map((order) => order.id)
+        return sentOrders.filter((order) => order.status !== 'canceled').map((order) => order.id)
       },
 
       setTableNumber: (tableNumber) => {

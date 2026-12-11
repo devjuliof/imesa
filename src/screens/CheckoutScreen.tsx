@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import {
   View,
   Text,
@@ -20,6 +20,7 @@ import { HandIcon } from '../components/icons'
 import { getImageUrl } from '../services/api'
 import { orderService } from '../services/orderService'
 import { formatMoney } from '../utils/money.utils'
+import { isValidOrderId } from '../utils/order.utils'
 import { colors, spacing, borderRadius } from '../theme'
 import type { RootStackParamList } from '../../App'
 import type { CartItem, PaymentConfig } from '../types'
@@ -30,19 +31,16 @@ const HARDCODED_LOGOS: Record<string, any> = {
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Checkout'>
 
-// UUID v4 regex pattern
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-
-const isValidUUID = (id: string): boolean => UUID_REGEX.test(id)
-
 export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
   const company = useCompanyStore((state) => state.company)
   const companySlug = useConfigStore((state) => state.companySlug) || ''
   const { getAllItems, getComandaTotal, clearAllOrders, getOrderIds, sentOrders } = useOrderStore()
 
   const primaryColor = company?.baseColor || colors.primary
-  const items = useMemo(() => getAllItems(), [getAllItems])
-  const total = useMemo(() => getComandaTotal(), [getComandaTotal])
+  const items = getAllItems()
+  const total = getComandaTotal()
+  const canceledOrders = sentOrders.filter((order) => order.status === 'canceled')
+  const hasActiveOrders = sentOrders.length > canceledOrders.length
 
   const [paymentConfig, setPaymentConfig] = useState<PaymentConfig | null>(null)
   const hasOnlinePayments = paymentConfig?.paymentMode === 'online'
@@ -57,7 +55,7 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
   // Check for and clear invalid orders (orders with non-UUID IDs from before backend integration)
   useEffect(() => {
     const orderIds = getOrderIds()
-    const hasInvalidOrders = orderIds.some((id) => !isValidUUID(id))
+    const hasInvalidOrders = orderIds.some((id) => !isValidOrderId(id))
 
     if (hasInvalidOrders && orderIds.length > 0) {
       Alert.alert(
@@ -87,7 +85,7 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleCreditPayment = useCallback(() => {
     const orderIds = getOrderIds()
-    const validOrderIds = orderIds.filter(isValidUUID)
+    const validOrderIds = orderIds.filter(isValidOrderId)
 
     if (validOrderIds.length === 0) {
       Alert.alert(
@@ -115,7 +113,7 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleDebitPayment = useCallback(() => {
     const orderIds = getOrderIds()
-    const validOrderIds = orderIds.filter(isValidUUID)
+    const validOrderIds = orderIds.filter(isValidOrderId)
 
     if (validOrderIds.length === 0) {
       Alert.alert(
@@ -143,7 +141,7 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
 
   const handlePixPayment = useCallback(() => {
     const orderIds = getOrderIds()
-    const validOrderIds = orderIds.filter(isValidUUID)
+    const validOrderIds = orderIds.filter(isValidOrderId)
 
     if (validOrderIds.length === 0) {
       Alert.alert(
@@ -225,7 +223,7 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
 
       {/* Items List */}
       <View style={styles.content}>
-        {items.length === 0 ? (
+        {sentOrders.length === 0 ? (
           <View style={styles.emptyState}>
             <Ionicons name="receipt-outline" size={64} color={colors.textMuted} />
             <Text style={styles.emptyStateText}>Nenhum pedido realizado</Text>
@@ -240,6 +238,22 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
             keyExtractor={keyExtractor}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
+            ListFooterComponent={
+              canceledOrders.length > 0 ? (
+                <View>
+                  {canceledOrders.map((order) => (
+                    <View key={order.id} style={styles.canceledOrder}>
+                      <Text style={styles.canceledOrderTitle}>Pedido cancelado</Text>
+                      <Text style={styles.canceledOrderItems}>
+                        {order.items
+                          .map((item) => `${item.quantity}× ${item.productName}`)
+                          .join(", ")}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              ) : null
+            }
           />
         )}
       </View>
@@ -252,7 +266,7 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
         </View>
 
         <View style={styles.paymentSection}>
-          {hasOnlinePayments ? (
+          {hasActiveOrders && (hasOnlinePayments ? (
             <>
               <Text style={styles.paymentLabel}>Fechar comanda:</Text>
               <View style={styles.paymentButtons}>
@@ -285,7 +299,7 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
               <Ionicons name="information-circle-outline" size={20} color="#92400e" />
               <Text style={styles.payAtCounterText}>Efetue o pagamento no balcão</Text>
             </View>
-          )}
+          ))}
         </View>
       </View>
     </SafeAreaView>
@@ -293,6 +307,21 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
 }
 
 const styles = StyleSheet.create({
+  canceledOrder: {
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+    backgroundColor: '#FEE2E2',
+    borderRadius: borderRadius.lg,
+  },
+  canceledOrderTitle: {
+    color: '#991B1B',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  canceledOrderItems: {
+    color: colors.textSecondary,
+    marginTop: spacing.xs,
+  },
   container: {
     flex: 1,
     backgroundColor: '#F5F5F5',

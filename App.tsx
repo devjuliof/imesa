@@ -11,6 +11,7 @@ import { SessionClosedScreen } from './src/screens/SessionClosedScreen'
 import type { CardPaymentType } from './src/types'
 import { useConfigStore } from './src/stores/configStore'
 import { useSessionSocket } from './src/hooks/useSessionSocket'
+import { useSentOrderCancellation } from './src/hooks/useSentOrderCancellation'
 import { useAutoUpdate } from './src/hooks/useAutoUpdate'
 import { colors } from './src/theme'
 
@@ -30,7 +31,7 @@ export type RootStackParamList = {
   Menu: undefined
   ProductDetail: { productId: string; editingCartItemKey?: string }
   CurrentOrder: undefined
-  OrderConfirmation: undefined
+  OrderConfirmation: { orderId: string }
   Checkout: undefined
   PixPayment: { orderId: string; amount: number }
   CardPayment: { orderId: string; amount: number; paymentType: CardPaymentType }
@@ -38,6 +39,11 @@ export type RootStackParamList = {
 }
 
 const Stack = createNativeStackNavigator<RootStackParamList>()
+
+function SentOrderCancellationSync() {
+  useSentOrderCancellation()
+  return null
+}
 
 function AppContent() {
   const [isHydrated, setIsHydrated] = useState(false)
@@ -84,6 +90,7 @@ function AppContent() {
 
   return (
     <NavigationContainer ref={navigationRef}>
+      {isConfigured && !sessionClosed && <SentOrderCancellationSync />}
       <StatusBar style="dark" />
       <Stack.Navigator
         screenOptions={{

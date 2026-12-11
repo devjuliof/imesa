@@ -196,7 +196,7 @@ export const CurrentOrderScreen: React.FC<Props> = ({ navigation }) => {
       clearCart()
 
       // Navigate to confirmation screen
-      animateOut(() => navigation.navigate('OrderConfirmation'))
+      animateOut(() => navigation.navigate('OrderConfirmation', { orderId: order.id }))
     } catch (error) {
       console.error('Error sending order:', error)
       Alert.alert(

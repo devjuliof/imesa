@@ -31,6 +31,14 @@ export const orderService = {
     return response.data.data
   },
 
+  getOrderStatus: async (orderId: string, signal: AbortSignal): Promise<string> => {
+    const response = await api.get<ApiResponse<Pick<Order, 'status'>>>(
+      `/public/orders/${orderId}`,
+      { signal }
+    )
+    return response.data.data.status
+  },
+
   /**
    * Call waiter to the table
    */
