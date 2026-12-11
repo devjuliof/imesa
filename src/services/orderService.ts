@@ -31,12 +31,12 @@ export const orderService = {
     return response.data.data
   },
 
-  getOrderStatus: async (orderId: string, signal: AbortSignal): Promise<string> => {
-    const response = await api.get<ApiResponse<Pick<Order, 'status'>>>(
+  getOrder: async (orderId: string, signal: AbortSignal): Promise<Order> => {
+    const response = await api.get<ApiResponse<Order>>(
       `/public/orders/${orderId}`,
       { signal }
     )
-    return response.data.data.status
+    return response.data.data
   },
 
   /**

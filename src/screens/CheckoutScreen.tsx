@@ -23,7 +23,7 @@ import { formatMoney } from '../utils/money.utils'
 import { isValidOrderId } from '../utils/order.utils'
 import { colors, spacing, borderRadius } from '../theme'
 import type { RootStackParamList } from '../../App'
-import type { CartItem, PaymentConfig } from '../types'
+import type { CartItem, PaymentConfig, PublicOrderItem } from '../types'
 
 const HARDCODED_LOGOS: Record<string, any> = {
   'forja-bbq': require('../../assets/forja-bbq-logo.png'),
@@ -167,12 +167,13 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
     })
   }, [getOrderIds, clearAllOrders, navigation, total])
 
-  const renderItem = useCallback(({ item }: { item: CartItem }) => (
+  const renderItem = useCallback(({ item }: { item: CartItem | PublicOrderItem }) => (
     <CheckoutItemCard item={item} />
   ), [])
 
   const keyExtractor = useCallback(
-    (item: CartItem, index: number) => `${item.productId}-${index}`,
+    (item: CartItem | PublicOrderItem, index: number) =>
+      'id' in item ? item.id : `${item.productId}-${index}`,
     []
   )
 

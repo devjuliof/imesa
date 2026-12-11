@@ -4,21 +4,21 @@ import { Ionicons } from '@expo/vector-icons'
 import { colors, spacing, borderRadius } from '../../theme'
 import { formatMoney } from '../../utils/money.utils'
 import { getImageUrl } from '../../services/api'
-import type { CartItem } from '../../types'
+import type { CartItem, PublicOrderItem } from '../../types'
 
 interface CheckoutItemCardProps {
-  item: CartItem
+  item: CartItem | PublicOrderItem
 }
 
 export const CheckoutItemCard: React.FC<CheckoutItemCardProps> = ({ item }) => {
-  const imageUrl = getImageUrl(item.imageUrl)
-
-  // Calculate total for this item (unit price + additionals) * quantity
-  const additionalsTotal = item.additionals.reduce(
-    (sum, addon) => sum + addon.priceCents * addon.quantity,
-    0
-  )
-  const itemTotal = (item.unitPrice + additionalsTotal) * item.quantity
+  const imageUrl = 'imageUrl' in item ? getImageUrl(item.imageUrl) : null
+  const canceled = 'canceledAt' in item && Boolean(item.canceledAt)
+  const itemTotal = 'totalPriceCents' in item
+    ? item.totalPriceCents
+    : (item.unitPrice + item.additionals.reduce(
+        (sum, addon) => sum + addon.priceCents * addon.quantity,
+        0
+      )) * item.quantity
 
   return (
     <View style={styles.container}>
@@ -46,7 +46,7 @@ export const CheckoutItemCard: React.FC<CheckoutItemCardProps> = ({ item }) => {
         {item.additionals.length > 0 && (
           <View style={styles.chips}>
             {item.additionals.map((addon) => (
-              <View key={addon.itemId} style={styles.chip}>
+              <View key={'id' in addon ? addon.id : addon.itemId} style={styles.chip}>
                 <Text style={styles.chipText}>{addon.name}</Text>
               </View>
             ))}
@@ -54,13 +54,21 @@ export const CheckoutItemCard: React.FC<CheckoutItemCardProps> = ({ item }) => {
         )}
 
         {/* Price */}
-        <Text style={styles.price}>{formatMoney(itemTotal)}</Text>
+        {canceled ? (
+          <Text style={styles.canceled}>Item cancelado</Text>
+        ) : (
+          <Text style={styles.price}>{formatMoney(itemTotal)}</Text>
+        )}
       </View>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
+  canceled: {
+    color: '#9B1C1C',
+    fontWeight: '600',
+  },
   container: {
     flexDirection: 'row',
     backgroundColor: colors.white,

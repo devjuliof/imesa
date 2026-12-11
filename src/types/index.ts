@@ -151,11 +151,21 @@ export interface CreateOrderPayload {
   customerNote?: string
 }
 
+export interface PublicOrderItem {
+  id: string
+  productName: string
+  quantity: number
+  totalPriceCents: number
+  canceledAt: string | null
+  additionals: { id: string; name: string }[]
+}
+
 export interface Order {
   id: string
   orderNumber: number
   status: string
   totalCents: number
+  items?: PublicOrderItem[]
   createdAt: string
 }
 

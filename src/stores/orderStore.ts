@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import type { CartItem } from '../types'
+import type { CartItem, Order, PublicOrderItem } from '../types'
 
 export interface SentOrder {
   id: string // This is the real orderId from the API
@@ -9,6 +9,7 @@ export interface SentOrder {
   totalCents: number
   sentAt: string
   status: 'pending' | 'preparing' | 'ready' | 'delivered' | 'canceled'
+  serverItems?: PublicOrderItem[]
 }
 
 export interface AddSentOrderInput {
@@ -27,10 +28,10 @@ interface OrderState {
 
 interface OrderActions {
   addSentOrder: (order: AddSentOrderInput) => void
-  updateOrderStatus: (orderId: string, status: SentOrder['status']) => void
+  syncOrder: (orderId: string, snapshot: Pick<Order, 'status' | 'totalCents' | 'items'>) => void
   clearAllOrders: () => void
   getComandaTotal: () => number
-  getAllItems: () => CartItem[]
+  getAllItems: () => (CartItem | PublicOrderItem)[]
   getOrderIds: () => string[]
   setTableNumber: (tableNumber: string) => void
   setCustomerInfo: (name: string, phone: string) => void
@@ -56,10 +57,21 @@ export const useOrderStore = create<OrderStore>()(
         }))
       },
 
-      updateOrderStatus: (orderId, status) => {
+      syncOrder: (orderId, snapshot) => {
+        const isCanceled = snapshot.status === 'canceled'
+        const hasCanceledItem = snapshot.items?.some((item) => item.canceledAt)
+        if (!isCanceled && !hasCanceledItem) return
+
         set((state) => ({
           sentOrders: state.sentOrders.map((order) =>
-            order.id === orderId ? { ...order, status } : order
+            order.id === orderId
+              ? {
+                  ...order,
+                  status: isCanceled ? 'canceled' : order.status,
+                  totalCents: snapshot.totalCents,
+                  serverItems: hasCanceledItem ? snapshot.items : order.serverItems,
+                }
+              : order
           ),
         }))
       },
@@ -78,7 +90,9 @@ export const useOrderStore = create<OrderStore>()(
 
       getAllItems: () => {
         const { sentOrders } = get()
-        return sentOrders.flatMap((order) => order.status === 'canceled' ? [] : order.items)
+        return sentOrders.flatMap<CartItem | PublicOrderItem>(
+          (order) => order.status === 'canceled' ? [] : order.serverItems ?? order.items
+        )
       },
 
       getOrderIds: () => {

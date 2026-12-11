@@ -8,25 +8,23 @@ const POLL_INTERVAL_MS = 5_000;
 
 export const useSentOrderCancellation = () => {
   const sentOrders = useOrderStore((state) => state.sentOrders);
-  const updateOrderStatus = useOrderStore((state) => state.updateOrderStatus);
+  const syncOrder = useOrderStore((state) => state.syncOrder);
   const ordersToCheck = sentOrders.filter(
     (order) => order.status !== "canceled" && isValidOrderId(order.id),
   );
 
-  const canceledOrderIds = useQueries({
+  const orderSnapshots = useQueries({
     queries: ordersToCheck.map(({ id }) => ({
-      queryKey: ["sent-order-status", id],
-      queryFn: ({ signal }) => orderService.getOrderStatus(id, signal),
+      queryKey: ["sent-order", id],
+      queryFn: ({ signal }) => orderService.getOrder(id, signal),
       staleTime: 0,
       refetchInterval: POLL_INTERVAL_MS,
     })),
     combine: (results) =>
-      results.flatMap((result, index) =>
-        result.data === "canceled" ? [ordersToCheck[index].id] : [],
-      ),
+      results.flatMap((result) => result.data ? [result.data] : []),
   });
 
   useEffect(() => {
-    canceledOrderIds.forEach((id) => updateOrderStatus(id, "canceled"));
-  }, [canceledOrderIds, updateOrderStatus]);
+    orderSnapshots.forEach((order) => syncOrder(order.id, order));
+  }, [orderSnapshots, syncOrder]);
 };
