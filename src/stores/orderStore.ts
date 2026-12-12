@@ -59,8 +59,11 @@ export const useOrderStore = create<OrderStore>()(
 
       syncOrder: (orderId, snapshot) => {
         const isCanceled = snapshot.status === 'canceled'
-        const hasCanceledItem = snapshot.items?.some((item) => item.canceledAt)
-        if (!isCanceled && !hasCanceledItem) return
+        const serverItems = snapshot.items
+        const hasItemDetails = serverItems?.every(
+          (item) => typeof item.id === 'string' && Array.isArray(item.additionals)
+        )
+        if (!isCanceled && !hasItemDetails) return
 
         set((state) => ({
           sentOrders: state.sentOrders.map((order) =>
@@ -69,7 +72,7 @@ export const useOrderStore = create<OrderStore>()(
                   ...order,
                   status: isCanceled ? 'canceled' : order.status,
                   totalCents: snapshot.totalCents,
-                  serverItems: hasCanceledItem ? snapshot.items : order.serverItems,
+                  serverItems: hasItemDetails ? serverItems : order.serverItems,
                 }
               : order
           ),

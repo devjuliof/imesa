@@ -6,7 +6,7 @@ import { isValidOrderId } from "../utils/order.utils";
 
 const POLL_INTERVAL_MS = 5_000;
 
-export const useSentOrderCancellation = () => {
+export const useSentOrderSync = () => {
   const sentOrders = useOrderStore((state) => state.sentOrders);
   const syncOrder = useOrderStore((state) => state.syncOrder);
   const ordersToCheck = sentOrders.filter(

@@ -11,7 +11,7 @@ import { SessionClosedScreen } from './src/screens/SessionClosedScreen'
 import type { CardPaymentType } from './src/types'
 import { useConfigStore } from './src/stores/configStore'
 import { useSessionSocket } from './src/hooks/useSessionSocket'
-import { useSentOrderCancellation } from './src/hooks/useSentOrderCancellation'
+import { useSentOrderSync } from './src/hooks/useSentOrderSync'
 import { useAutoUpdate } from './src/hooks/useAutoUpdate'
 import { colors } from './src/theme'
 
@@ -41,7 +41,7 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>()
 
 function SentOrderCancellationSync() {
-  useSentOrderCancellation()
+  useSentOrderSync()
   return null
 }
 

@@ -246,7 +246,7 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
                     <View key={order.id} style={styles.canceledOrder}>
                       <Text style={styles.canceledOrderTitle}>Pedido cancelado</Text>
                       <Text style={styles.canceledOrderItems}>
-                        {order.items
+                        {(order.serverItems?.length ? order.serverItems : order.items)
                           .map((item) => `${item.quantity}× ${item.productName}`)
                           .join(", ")}
                       </Text>

@@ -52,11 +52,10 @@ it('keeps the whole-order cancellation and excludes it from payment', () => {
   expect(store.getAllItems()).toEqual([])
 })
 
-it('keeps the local cart details while the API reports no item cancellations', () => {
+it('keeps the local cart details when the API omits the item details', () => {
   useOrderStore.getState().syncOrder('order-1', {
     status: 'preparing',
     totalCents: 2000,
-    items: [activeItem],
   })
 
   const store = useOrderStore.getState()
