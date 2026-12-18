@@ -25,3 +25,11 @@ describe('menuService.getPublicMenu', () => {
     })
   })
 })
+
+it('requests dine_in addons for tablet product details', async () => {
+  mockedGet.mockResolvedValueOnce({ data: { data: {} } })
+  await menuService.getPublicProduct('forja-bbq', 'corona')
+  expect(mockedGet).toHaveBeenCalledWith('/public/menu/forja-bbq/products/corona', {
+    params: { channel: 'dine_in' },
+  })
+})

@@ -32,7 +32,8 @@ export const menuService = {
     productId: string
   ): Promise<ProductDetailResponse> => {
     const response = await api.get<ApiResponse<ProductDetailResponse>>(
-      `/public/menu/${companySlug}/products/${productId}`
+      `/public/menu/${companySlug}/products/${productId}`,
+      { params: { channel: 'dine_in' } }
     )
     return response.data.data
   },
