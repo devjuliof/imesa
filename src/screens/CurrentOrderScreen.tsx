@@ -357,6 +357,7 @@ export const CurrentOrderScreen: React.FC<Props> = ({ navigation }) => {
       {/* Customer Info Modal */}
       <CustomerInfoModal
         visible={showCustomerInfoModal}
+        onClose={() => setShowCustomerInfoModal(false)}
         onSubmit={handleCustomerInfoSubmit}
         primaryColor={primaryColor}
       />

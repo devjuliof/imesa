@@ -4,21 +4,25 @@ import {
   Text,
   StyleSheet,
   Modal,
+  Pressable,
   TextInput,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
 import { colors, spacing, borderRadius } from '../../theme'
 
 interface CustomerInfoModalProps {
   visible: boolean
+  onClose: () => void
   onSubmit: (name: string, phone: string) => void
   primaryColor?: string
 }
 
 export const CustomerInfoModal: React.FC<CustomerInfoModalProps> = ({
   visible,
+  onClose,
   onSubmit,
   primaryColor = colors.primary,
 }) => {
@@ -41,6 +45,7 @@ export const CustomerInfoModal: React.FC<CustomerInfoModalProps> = ({
   return (
     <Modal
       visible={visible}
+      onRequestClose={onClose}
       transparent
       animationType="fade"
       statusBarTranslucent
@@ -49,7 +54,21 @@ export const CustomerInfoModal: React.FC<CustomerInfoModalProps> = ({
         style={styles.backdrop}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
+        <Pressable
+          testID="customer-info-backdrop"
+          accessible={false}
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+        />
         <View style={styles.container}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Fechar seus dados"
+            style={styles.closeButton}
+            onPress={onClose}
+          >
+            <Ionicons name="close" size={24} color={colors.textSecondary} />
+          </TouchableOpacity>
           <Text style={styles.title}>Seus dados</Text>
           <Text style={styles.subtitle}>
             Informe seus dados para continuar com o pedido
@@ -118,6 +137,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: borderRadius.xl,
     padding: spacing.xl,
+  },
+  closeButton: {
+    position: 'absolute',
+    top: spacing.sm,
+    right: spacing.sm,
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1,
   },
   title: {
     fontSize: 22,
